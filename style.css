@@ -1,0 +1,86 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  min-height: 100vh;
+  padding: 30px 15px;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+h1 { text-align: center; color: #4a3f9f; margin-bottom: 25px; }
+
+.field { margin-bottom: 16px; }
+
+label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; }
+
+input[type="text"], input[type="email"], input[type="tel"],
+input[type="date"], select, textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.25);
+}
+
+.radio-group label { display: inline-block; margin-right: 18px; font-weight: normal; }
+
+.error { color: #d93025; font-size: 13px; display: block; min-height: 16px; }
+.invalid { border-color: #d93025 !important; }
+
+.buttons { display: flex; gap: 10px; margin-top: 10px; }
+
+button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  background: #667eea;
+  color: #fff;
+  transition: background 0.2s;
+}
+button:hover { background: #4a5fd0; }
+button.secondary { background: #888; }
+button.secondary:hover { background: #666; }
+
+/* Result card */
+#result { margin-top: 30px; }
+.hidden { display: none; }
+
+.card {
+  border: 2px solid #667eea;
+  border-radius: 10px;
+  padding: 20px;
+  background: #f5f6ff;
+}
+.card h2 { color: #4a3f9f; text-align: center; margin-bottom: 15px; }
+.card table { width: 100%; border-collapse: collapse; }
+.card td { padding: 9px; border-bottom: 1px solid #ddd; }
+.card td:first-child { font-weight: 600; width: 38%; color: #333; }
+.card .success { color: #188038; text-align: center; font-weight: 600; margin-bottom: 10px; }
+.card .actions { margin-top: 15px; text-align: center; }
+.card .actions button { flex: none; padding: 10px 25px; }
+
+/* Print: show only the result card */
+@media print {
+  body { background: #fff; padding: 0; }
+  .container { box-shadow: none; padding: 0; }
+  h1, #regForm, .actions { display: none; }
+  #result { margin-top: 0; }
+}
