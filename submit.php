@@ -1,45 +1,45 @@
 <?php
 header('Content-Type: application/json');
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid request.']);
-    exit;
-}
-
-// Sanitize input
-function clean($value) {
-    return htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8');
-}
-
-$name    = clean($_POST['name'] ?? '');
-$email   = trim($_POST['email'] ?? '');
-$phone   = trim($_POST['phone'] ?? '');
-$dob     = clean($_POST['dob'] ?? '');
-$gender  = clean($_POST['gender'] ?? '');
-$course  = clean($_POST['course'] ?? '');
-$address = clean($_POST['address'] ?? '');
-
-// Server-side validation
-if (strlen($name) < 3 || !filter_var($email, FILTER_VALIDATE_EMAIL)
-    || !preg_match('/^[0-9]{10}$/', $phone) || $dob === ''
-    || $gender === '' || $course === '' || strlen($address) < 5) {
-    echo json_encode(['status' => 'error', 'message' => 'Please fill all fields correctly.']);
-    exit;
-}
-
+require __DIR__ . '/db.php';
 date_default_timezone_set('Asia/Kolkata');
 
-echo json_encode([
-    'status' => 'success',
-    'data' => [
-        'id'      => 'REG' . rand(10000, 99999),
-        'name'    => $name,
-        'email'   => clean($email),
-        'phone'   => clean($phone),
-        'dob'     => date('d M Y', strtotime($dob)),
-        'gender'  => $gender,
-        'course'  => $course,
-        'address' => nl2br($address),
-        'time'    => date('d M Y, h:i A')
-    ]
-]);
+function fail($message) {
+    echo json_encode(['status' => 'error', 'message' => $message]);
+    exit;
+}
+function e($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Invalid request.');
+
+$d = [];
+foreach (['name', 'email', 'phone', 'dob', 'gender', 'course', 'address'] as $key) {
+    $value = $_POST[$key] ?? '';
+    $d[$key] = is_string($value) ? trim($value) : '';
+}
+
+$dob = DateTime::createFromFormat('Y-m-d', $d['dob']);
+if (strlen($d['name']) < 3 || !filter_var($d['email'], FILTER_VALIDATE_EMAIL)
+    || !preg_match('/^[0-9]{10}$/', $d['phone']) || !$dob
+    || $d['gender'] === '' || $d['course'] === '' || strlen($d['address']) < 5) {
+    fail('Please fill all fields correctly.');
+}
+
+try {
+    $pdo = db();
+    $stmt = $pdo->prepare('INSERT INTO registrations
+        (name, email, phone, dob, gender, course, address, created_at)
+        VALUES (:name, :email, :phone, :dob, :gender, :course, :address, :created_at)');
+    $stmt->execute($d + ['created_at' => date('Y-m-d H:i:s')]);
+    $id = $pdo->lastInsertId();
+} catch (PDOException $ex) {
+    error_log($ex->getMessage());
+    fail('Could not save your registration. Please try again.');
+}
+
+$out = array_map('e', $d);
+$out['id']      = 'REG' . str_pad($id, 5, '0', STR_PAD_LEFT);
+$out['dob']     = $dob->format('d M Y');
+$out['address'] = nl2br($out['address']);
+$out['time']    = date('d M Y, h:i A');
+
+echo json_encode(['status' => 'success', 'data' => $out]);
