@@ -2,13 +2,18 @@
 require __DIR__ . '/db.php';
 
 // Login: username "admin", password from the ADMIN_PASSWORD variable
-$password = getenv('ADMIN_PASSWORD');
-if (!$password
-    || ($_SERVER['PHP_AUTH_USER'] ?? '') !== 'admin'
-    || !hash_equals($password, $_SERVER['PHP_AUTH_PW'] ?? '')) {
+// Login: username "admin", password from the ADMIN_PASSWORD variable
+$password = trim((string) getenv('ADMIN_PASSWORD'));
+$user  = $_SERVER['PHP_AUTH_USER'] ?? '';
+$typed = $_SERVER['PHP_AUTH_PW'] ?? '';
+
+if ($password === '' || $user !== 'admin' || !hash_equals($password, $typed)) {
     header('WWW-Authenticate: Basic realm="Admin"');
     http_response_code(401);
-    exit('Login required.');
+    echo 'Password set in Render: ' . ($password !== '' ? 'yes' : 'NO') . '<br>';
+    echo 'Username correct: ' . ($user === 'admin' ? 'yes' : 'no') . '<br>';
+    echo 'Password correct: ' . ($password !== '' && hash_equals($password, $typed) ? 'yes' : 'no');
+    exit;
 }
 
 function e($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
